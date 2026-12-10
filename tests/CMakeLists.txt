@@ -116,3 +116,13 @@ target_link_libraries(test_e2e_motions PRIVATE pty_run)
 target_compile_definitions(test_e2e_motions PRIVATE AXON_BIN="$<TARGET_FILE:axon>")
 add_dependencies(test_e2e_motions axon cursor motions)
 
+# statusline formatting, compiled straight into the test
+add_executable(test_statusline_format test_statusline_format.c ${CMAKE_SOURCE_DIR}/plugins/statusline/format.c)
+target_include_directories(test_statusline_format PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/plugins)
+target_compile_options(test_statusline_format PRIVATE -Wall -Wextra -Werror)
+add_test(NAME test_statusline_format COMMAND test_statusline_format)
+
+axon_add_test(test_e2e_full)
+target_link_libraries(test_e2e_full PRIVATE pty_run)
+target_compile_definitions(test_e2e_full PRIVATE AXON_BIN="$<TARGET_FILE:axon>")
+add_dependencies(test_e2e_full axon cursor motions statusline)

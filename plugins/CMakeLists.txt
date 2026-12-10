@@ -11,3 +11,4 @@ endfunction()
 
 axon_add_plugin(cursor cursor/plugin.c cursor/cursor_logic.c)
 axon_add_plugin(motions motions/plugin.c)
+axon_add_plugin(statusline statusline/plugin.c statusline/format.c)
