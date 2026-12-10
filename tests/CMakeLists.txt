@@ -104,3 +104,9 @@ target_compile_definitions(test_e2e_core PRIVATE AXON_BIN="$<TARGET_FILE:axon>"
                            AXON_FPE_DIR="${AXON_FPE_OUT}"
                            AXON_STARTUP_DIR="${AXON_STARTUP_OUT}")
 add_dependencies(test_e2e_core axon fx_crash fx_view_wrap fx_stack_overflow fx_fpe fx_startup)
+
+# cursor plugin logic, compiled straight into the test (the .so is not loaded)
+add_executable(test_cursor_logic test_cursor_logic.c ${CMAKE_SOURCE_DIR}/plugins/cursor/cursor_logic.c)
+target_include_directories(test_cursor_logic PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/plugins)
+target_compile_options(test_cursor_logic PRIVATE -Wall -Wextra -Werror)
+add_test(NAME test_cursor_logic COMMAND test_cursor_logic)

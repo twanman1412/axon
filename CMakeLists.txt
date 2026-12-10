@@ -22,4 +22,5 @@ file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/plugins)
 
 enable_testing()
 add_subdirectory(tests)
+add_subdirectory(plugins)
 
