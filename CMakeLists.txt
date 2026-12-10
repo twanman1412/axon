@@ -24,3 +24,16 @@ enable_testing()
 add_subdirectory(tests)
 add_subdirectory(plugins)
 
+# Example plugin shown in the README; built outside plugins/ so tests never load it.
+add_library(hello MODULE examples/hello/hello.c)
+set_target_properties(hello PROPERTIES PREFIX "" LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/examples
+                      C_VISIBILITY_PRESET hidden)
+target_include_directories(hello PRIVATE ${CMAKE_SOURCE_DIR}/include)
+target_compile_options(hello PRIVATE -Wall -Wextra -Werror)
+
+# Example plugin claiming a top row, shown in the plugin guide; built like hello.
+add_library(region MODULE examples/region/region.c)
+set_target_properties(region PROPERTIES PREFIX "" LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/examples
+                      C_VISIBILITY_PRESET hidden)
+target_include_directories(region PRIVATE ${CMAKE_SOURCE_DIR}/include)
+target_compile_options(region PRIVATE -Wall -Wextra -Werror)
