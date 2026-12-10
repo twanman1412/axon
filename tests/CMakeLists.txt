@@ -110,3 +110,9 @@ add_executable(test_cursor_logic test_cursor_logic.c ${CMAKE_SOURCE_DIR}/plugins
 target_include_directories(test_cursor_logic PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/plugins)
 target_compile_options(test_cursor_logic PRIVATE -Wall -Wextra -Werror)
 add_test(NAME test_cursor_logic COMMAND test_cursor_logic)
+
+axon_add_test(test_e2e_motions)
+target_link_libraries(test_e2e_motions PRIVATE pty_run)
+target_compile_definitions(test_e2e_motions PRIVATE AXON_BIN="$<TARGET_FILE:axon>")
+add_dependencies(test_e2e_motions axon cursor motions)
+

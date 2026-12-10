@@ -10,3 +10,4 @@ function(axon_add_plugin name)
 endfunction()
 
 axon_add_plugin(cursor cursor/plugin.c cursor/cursor_logic.c)
+axon_add_plugin(motions motions/plugin.c)
