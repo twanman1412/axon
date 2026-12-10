@@ -1,0 +1,54 @@
+// Code: Plex Mono on surface-container-low with a hairline border and a 2px
+// secondary (C ABI teal) accent bar. Token colours come from the inline
+// light-dark() styles of highlight/axon-{light,dark}.json, which follow the
+// `color-scheme` set in _tokens.scss.
+
+code, kbd, samp { font-family: var(--font-mono); font-size: 0.9em; }
+
+:not(pre) > code {
+  padding: 1px 5px;
+  color: var(--on-surface);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded-sm);
+  overflow-wrap: break-word;
+}
+
+kbd {
+  padding: 0 5px;
+  @include code-sm;
+  color: var(--on-surface);
+  background: var(--surface-container-lowest);
+  border: 1px solid var(--outline-variant);
+  border-bottom-width: 2px;
+  border-radius: var(--rounded-sm);
+}
+
+pre {
+  margin: 0 0 var(--gutter-md);
+  padding: 12px var(--gutter-md);
+  overflow-x: auto;
+  @include code-md;
+  tab-size: 4;
+  color: var(--on-surface);
+  background: var(--surface-container-low) !important;
+  // Giallo writes an inline `color-scheme: light dark`, which would follow the
+  // OS preference and ignore the theme toggle; inherit the page's instead.
+  color-scheme: inherit !important;
+  border: 1px solid var(--outline-variant);
+  border-left: 2px solid var(--secondary);
+  border-radius: var(--rounded);
+  scrollbar-width: thin;
+  code { font-size: inherit; background: none; border: 0; padding: 0; }
+}
+
+// Giallo line wrappers (required by Zola's highlighter).
+.giallo-l { display: inline-block; min-height: 1lh; width: 100%; }
+.giallo-ln {
+  display: inline-block;
+  user-select: none;
+  margin-right: var(--gutter-md);
+  min-width: 3ch;
+  text-align: right;
+  color: var(--outline);
+}

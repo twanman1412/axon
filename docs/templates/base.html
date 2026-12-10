@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="{{ config.default_language }}">
+<head>
+{% include "partials/head.html" %}
+</head>
+<body class="{% block body_class %}doc{% endblock %}">
+<a class="skip-link" href="#main">Skip to content</a>
+{% include "partials/header.html" %}
+<div class="layout">
+  <aside class="sidebar" aria-label="Site navigation">
+    {% include "partials/nav.html" %}
+  </aside>
+  <main id="main" class="content">
+    {% block content %}{% endblock %}
+  </main>
+  {% block toc %}{% endblock %}
+</div>
+{% include "partials/footer.html" %}
+<script src="{{ get_url(path='js/theme.js', cachebust=true) | safe }}" defer></script>
+<script src="{{ get_url(path='js/copy.js', cachebust=true) | safe }}" defer></script>
+<script src="{{ get_url(path='js/tabs.js', cachebust=true) | safe }}" defer></script>
+<script src="{{ get_url(path='js/search.js', cachebust=true) | safe }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

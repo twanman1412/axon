@@ -1,0 +1,123 @@
+// Design tokens, copied verbatim from DESIGN.md (checked by tools/check_site.py).
+// Colours: light on :root; dark on [data-theme="dark"] and, when no explicit
+// choice is stored, under prefers-color-scheme: dark.
+
+@mixin dark-palette {
+  --primary: #FFB68E;
+  --on-primary: #532200;
+  --primary-container: #B45309;
+  --on-primary-container: #FFF1EB;
+  --secondary: #80D5CB;
+  --on-secondary: #003733;
+  --secondary-container: #007068;
+  --on-secondary-container: #9AF0E5;
+  --tertiary: #9FCAFF;
+  --on-tertiary: #003259;
+  --tertiary-container: #0072C0;
+  --on-tertiary-container: #EEF3FF;
+  --error: #FFB4AB;
+  --on-error: #690005;
+  --error-container: #93000A;
+  --on-error-container: #FFDAD6;
+  --background: #1B110C;
+  --on-background: #F2DFD6;
+  --surface: #1B110C;
+  --surface-dim: #1B110C;
+  --surface-bright: #433731;
+  --surface-container-lowest: #150C08;
+  --surface-container-low: #231914;
+  --surface-container: #281D18;
+  --surface-container-high: #332822;
+  --surface-container-highest: #3E322C;
+  --on-surface: #F2DFD6;
+  --surface-variant: #564338;
+  --on-surface-variant: #DDC1B3;
+  --outline: #A48C7F;
+  --outline-variant: #564338;
+  --inverse-surface: #F2DFD6;
+  --inverse-on-surface: #3A2E28;
+  --inverse-primary: #9B4500;
+  color-scheme: dark;
+}
+
+:root {
+  --brand-amber: #B45309;
+  --brand-teal: #0F766E;
+  --primary: #903F00;
+  --on-primary: #FFFFFF;
+  --primary-container: #B45309;
+  --on-primary-container: #FFF1EB;
+  --secondary: #006A63;
+  --on-secondary: #FFFFFF;
+  --secondary-container: #99EFE5;
+  --on-secondary-container: #006F67;
+  --tertiary: #005998;
+  --on-tertiary: #FFFFFF;
+  --tertiary-container: #0072C0;
+  --on-tertiary-container: #EEF3FF;
+  --error: #BA1A1A;
+  --on-error: #FFFFFF;
+  --error-container: #FFDAD6;
+  --on-error-container: #93000A;
+  --background: #FFF8F6;
+  --on-background: #231914;
+  --surface: #FFF8F6;
+  --surface-dim: #EAD6CD;
+  --surface-bright: #FFF8F6;
+  --surface-container-lowest: #FFFFFF;
+  --surface-container-low: #FFF1EB;
+  --surface-container: #FEEAE1;
+  --surface-container-high: #F8E4DB;
+  --surface-container-highest: #F2DFD6;
+  --on-surface: #231914;
+  --surface-variant: #FADDCE;
+  --on-surface-variant: #564338;
+  --outline: #897267;
+  --outline-variant: #DDC1B3;
+  --inverse-surface: #3A2E28;
+  --inverse-on-surface: #FFEDE5;
+  --inverse-primary: #FFB68E;
+  color-scheme: light;
+
+  // Typography
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  // Spacing (4px base)
+  --gutter-xs: 4px;
+  --gutter-sm: 8px;
+  --gutter-md: 16px;
+  --gutter-lg: 24px;
+  --gutter-xl: 32px;
+  --section: 48px;
+  --page-margin: 24px;
+
+  // Shapes
+  --rounded-sm: 4px;
+  --rounded: 6px;
+  --rounded-md: 8px;
+  --rounded-lg: 12px;
+  --rounded-full: 9999px;
+
+  // Motion
+  --state-change: 100ms ease-out;
+  --surface-enter: 180ms cubic-bezier(0.2, 0, 0, 1);
+  --surface-exit: 140ms cubic-bezier(0.3, 0, 1, 1);
+
+  // Layout
+  --header-h: 56px;
+  --nav-w: 240px;
+  --content-w: 72ch;
+  --toc-w: 220px;
+  --max-w: 1280px;
+}
+
+[data-theme="dark"] {
+  @include dark-palette;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    @include dark-palette;
+  }
+}

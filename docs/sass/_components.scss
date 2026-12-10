@@ -1,0 +1,158 @@
+// Content components (templates/components.html), copy button and search
+// dropdown. Flat tonal layers, 1px hairlines, no shadows (DESIGN.md).
+
+// ---- badge: mono, 4px radius
+.badge {
+  display: inline-block;
+  padding: 0 6px;
+  @include label-sm;
+  color: var(--on-secondary-container);
+  background: var(--secondary-container);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded-sm);
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+// ---- callout: 2px left accent (note = secondary, abi/warning = primary)
+.callout {
+  margin: 0 0 var(--gutter-md);
+  padding: 10px var(--gutter-md);
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-left: 2px solid var(--secondary);
+  border-radius: var(--rounded-sm);
+  > :last-child { margin-bottom: 0; }
+  pre { background: var(--surface-container-lowest) !important; }
+  &.callout-abi, &.callout-warning { border-left-color: var(--primary); }
+}
+.callout-title {
+  margin: 0 0 var(--gutter-xs);
+  @include label-sm;
+  text-transform: uppercase;
+  color: var(--secondary);
+  .callout-abi > &, .callout-warning > & { color: var(--primary); }
+}
+
+// ---- tabs
+.tabs { margin: 0 0 var(--gutter-md); }
+.tabs .tab-label {
+  margin: 0 0 var(--gutter-xs);
+  @include label-sm;
+  color: var(--on-surface-variant);
+}
+.tabs.tabs-js {
+  .tab-label { display: none; }
+  .tab-panel > :last-child { margin-bottom: 0; }
+  .tab-panel[hidden] { display: none; }
+  .tab-label + .code-block pre, .tab-label + pre {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+.tab-list {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--outline-variant);
+}
+.tab {
+  margin-bottom: -1px;
+  padding: 6px var(--gutter-md);
+  @include label-lg;
+  color: var(--on-surface-variant);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color var(--state-change), border-color var(--state-change);
+  &:hover { color: var(--on-surface); }
+  &[aria-selected="true"] { color: var(--on-surface); border-bottom-color: var(--primary); }
+}
+
+// ---- cards: 8px radius, hairline
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--gutter-md);
+  margin: 0 0 var(--gutter-md);
+}
+a.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-xs);
+  padding: var(--gutter-md);
+  color: var(--on-surface);
+  text-decoration: none;
+  background: var(--surface-container-lowest);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded-md);
+  transition: border-color var(--state-change), background-color var(--state-change);
+  &:hover { border-color: var(--primary); background: var(--surface-container-low); }
+  .card-title { @include title-md; }
+  .card-body { @include body-sm; color: var(--on-surface-variant); }
+}
+
+// ---- example figure
+figure.example {
+  margin: 0 0 var(--gutter-md);
+  pre { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  figcaption {
+    padding: 4px var(--gutter-md);
+    @include label-sm;
+    color: var(--on-surface-variant);
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    border-top: 0;
+    border-radius: 0 0 var(--rounded) var(--rounded);
+  }
+}
+
+// ---- code copy button
+.code-block {
+  position: relative;
+  margin: 0 0 var(--gutter-md);
+  pre { margin-bottom: 0; }
+}
+.copy-button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 1px 8px;
+  @include label-sm;
+  color: var(--on-surface-variant);
+  background: var(--surface-container-lowest);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded-sm);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--state-change), color var(--state-change), border-color var(--state-change);
+  &:hover { color: var(--on-surface); border-color: var(--outline); }
+}
+.code-block:hover .copy-button, .copy-button:focus-visible { opacity: 1; }
+@media (hover: none) { .copy-button { opacity: 1; } }
+
+// ---- search dropdown
+.search-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 70vh;
+  overflow-y: auto;
+  background: var(--surface-container-lowest);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded-md);
+  ul { margin: 0; padding: var(--gutter-xs); list-style: none; }
+  li a {
+    display: block;
+    padding: 6px 10px;
+    color: var(--on-surface);
+    text-decoration: none;
+    border-radius: var(--rounded-sm);
+  }
+  li.is-active a, li a:hover { background: var(--surface-container); }
+  .search-title { display: block; @include label-lg; }
+  .search-snippet { display: block; @include body-sm; color: var(--on-surface-variant); overflow-wrap: anywhere; }
+  .search-empty { padding: 6px 10px; @include body-sm; color: var(--on-surface-variant); }
+}

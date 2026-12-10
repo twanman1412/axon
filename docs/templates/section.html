@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose">
+  <h1>{{ section.title }}</h1>
+  {% if section.description %}<p class="lede">{{ section.description }}</p>{% endif %}
+  {{ section.content | safe }}
+  {{<child_list section={section} />}}
+</article>
+{% endblock %}
+{% block toc %}{% set toc = section.toc %}{% include "partials/toc.html" %}{% endblock %}

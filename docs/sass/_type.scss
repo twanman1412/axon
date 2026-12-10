@@ -1,0 +1,104 @@
+// IBM Plex, self-hosted, latin subset (SIL OFL 1.1, see /fonts/OFL.txt).
+
+@mixin face($family, $file, $weight) {
+  @font-face {
+    font-family: $family;
+    src: url("/fonts/#{$file}.woff2") format("woff2");
+    font-weight: $weight;
+    font-style: normal;
+    font-display: swap;
+  }
+}
+
+@include face("IBM Plex Sans", "IBMPlexSans-Regular-latin", 400);
+@include face("IBM Plex Sans", "IBMPlexSans-SemiBold-latin", 600);
+@include face("IBM Plex Sans", "IBMPlexSans-Bold-latin", 700);
+@include face("IBM Plex Mono", "IBMPlexMono-Regular-latin", 400);
+@include face("IBM Plex Mono", "IBMPlexMono-Medium-latin", 500);
+
+// Type scale (DESIGN.md typography). Mobile sizes apply below 760px.
+@mixin display-lg  { font: 700 44px/48px var(--font-sans); letter-spacing: -0.8px; }
+@mixin headline-lg { font: 600 34px/40px var(--font-sans); letter-spacing: -0.5px; }
+@mixin headline-md { font: 600 22px/28px var(--font-sans); letter-spacing: -0.2px; }
+@mixin title-md    { font: 600 16px/22px var(--font-sans); letter-spacing: 0; }
+@mixin body-md     { font: 400 15px/23px var(--font-sans); letter-spacing: 0; }
+@mixin body-sm     { font: 400 13px/19px var(--font-sans); letter-spacing: 0; }
+@mixin label-lg    { font: 600 13px/18px var(--font-sans); letter-spacing: 0.2px; }
+@mixin label-sm    { font: 500 11px/16px var(--font-mono); letter-spacing: 0.3px; }
+@mixin code-md     { font: 400 13px/20px var(--font-mono); letter-spacing: 0; }
+@mixin code-sm     { font: 500 12px/17px var(--font-mono); letter-spacing: 0; }
+
+@mixin display-lg-mobile  { font-size: 30px; line-height: 36px; letter-spacing: -0.5px; }
+@mixin headline-lg-mobile { font-size: 24px; line-height: 30px; letter-spacing: -0.3px; }
+
+$mobile: 759px;
+
+.prose {
+  h1, h2, h3, h4 {
+    color: var(--on-surface);
+    text-wrap: balance;
+    scroll-margin-top: calc(var(--header-h) + var(--gutter-md));
+  }
+  h1 { @include headline-lg; margin: 0 0 var(--gutter-md); }
+  h1.display { @include display-lg; }
+  h2 {
+    @include headline-md;
+    margin: var(--gutter-xl) 0 12px;
+    padding-top: var(--gutter-lg);
+    border-top: 1px solid var(--outline-variant);
+  }
+  h3 { @include title-md; margin: var(--gutter-xl) 0 var(--gutter-sm); }
+  h4 { @include label-lg; margin: var(--gutter-lg) 0 var(--gutter-sm); }
+
+  p, ul, ol, dl, blockquote, table, pre { margin: 0 0 var(--gutter-md); }
+  ul, ol { padding-left: var(--gutter-lg); }
+  li + li { margin-top: var(--gutter-xs); }
+  li > ul, li > ol { margin: var(--gutter-xs) 0 0; }
+  strong { font-weight: 600; color: var(--on-surface); }
+  .lede { font-size: 17px; line-height: 26px; color: var(--on-surface-variant); margin-bottom: var(--gutter-lg); }
+
+  hr { border: 0; border-top: 1px solid var(--outline-variant); margin: var(--gutter-xl) 0; }
+
+  blockquote {
+    margin-left: 0;
+    padding: var(--gutter-sm) var(--gutter-md);
+    border-left: 2px solid var(--secondary);
+    background: var(--surface-container-low);
+    border-radius: 0 var(--rounded) var(--rounded) 0;
+    color: var(--on-surface-variant);
+    > :last-child { margin-bottom: 0; }
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded-md);
+    overflow: hidden;
+    @include body-sm;
+  }
+  th, td { text-align: left; vertical-align: top; padding: var(--gutter-sm) 12px; }
+  th {
+    @include label-lg;
+    background: var(--surface-container-low);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  td { border-top: 1px solid var(--outline-variant); }
+  tr:first-child td { border-top: 0; }
+  th + th, td + td { border-left: 1px solid var(--outline-variant); }
+
+  img { max-width: 100%; height: auto; }
+
+  // Heading anchors (if enabled later) stay quiet until hovered.
+  .zola-anchor { margin-left: var(--gutter-sm); color: var(--outline); text-decoration: none; opacity: 0; }
+  :is(h2, h3, h4):hover .zola-anchor, .zola-anchor:focus-visible { opacity: 1; }
+}
+
+@media (max-width: $mobile) {
+  .prose {
+    h1 { @include headline-lg-mobile; }
+    h1.display { @include display-lg-mobile; }
+    h2 { margin-top: var(--gutter-lg); padding-top: var(--gutter-md); }
+  }
+}

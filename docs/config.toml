@@ -1,0 +1,31 @@
+base_url = "https://axon.twankuipers.nl"
+title = "axon"
+description = "A terminal editor kernel where everything is a plugin. Documentation for the kernel, its C ABI and writing plugins."
+default_language = "en"
+
+compile_sass = true
+minify_html = false
+build_search_index = true
+generate_feeds = false
+generate_sitemap = true
+generate_robots_txt = true
+taxonomies = []
+
+[markdown]
+smart_punctuation = false
+external_links_target_blank = false
+bottom_footnotes = true
+
+# Zola 0.22+ highlights with Giallo; class-only output no longer exists. The two
+# palette-derived themes below render inline `light-dark()` colours, which follow
+# the `color-scheme` the theme toggle sets on <html>.
+[markdown.highlighting]
+error_on_missing_language = true
+style = "inline"
+light_theme = "axon-light"
+dark_theme = "axon-dark"
+extra_themes = ["highlight/axon-light.json", "highlight/axon-dark.json"]
+
+[extra]
+repo = "https://github.com/twanman1412/axon"
+branch = "master"

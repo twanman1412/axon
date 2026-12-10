@@ -1,0 +1,122 @@
+{#- Zola 0.23 does not expose front-matter `weight` on page/section objects, so
+    the components below read it from the source file's front matter. Entries
+    without a weight sort last. Drafts are not built; `hidden` ones are skipped. -#}
+
+{#- Navigation tree (recursive): every section and page below `section`, ordered by weight. -#}
+{% component nav_items(section, current) %}
+{%- set entries = [...[get_section(path=s) for s in section.subsections], ...section.pages] -%}
+{%- set_global keyed = [] -%}
+{%- for e in entries -%}
+{%- set fm = (load_data(path="content/" ~ e.relative_path, format="plain") | split(pat="+++"))[1] -%}
+{%- set wl = [l for l in fm | split(pat="\n") if l | trim is starting_with(pat="weight")] -%}
+{%- set w = (((wl[0] | split(pat="="))[1] | split(pat="#"))[0] | trim | int) if wl else 999999 -%}
+{%- set_global keyed = [...keyed, {"w": w, "e": e}] -%}
+{%- endfor -%}
+{%- for k in keyed | sort(attribute="w") -%}{%- set e = k.e -%}{%- if not e.draft and not e.hidden -%}
+{%- if e.subsections is defined %}
+<li class="nav-group">
+  <a class="nav-group-title{% if e.path == current %} is-active{% endif %}" href="{{ e.permalink | safe }}"{% if e.path == current %} aria-current="page"{% endif %}>{{ e.title }}</a>
+  <ul>{{<nav_items section={e} current={current} />}}</ul>
+</li>
+{%- else %}
+<li><a href="{{ e.permalink | safe }}"{% if e.path == current %} class="is-active" aria-current="page"{% endif %}>{{ e.title }}</a></li>
+{%- endif -%}
+{%- endif -%}{%- endfor -%}
+{% endcomponent nav_items %}
+
+{#- Index of a section's children (subsections and pages), ordered by weight. -#}
+{% component child_list(section) %}
+{%- set entries = [...[get_section(path=s) for s in section.subsections], ...section.pages] -%}
+{%- set_global keyed = [] -%}
+{%- for e in entries -%}
+{%- set fm = (load_data(path="content/" ~ e.relative_path, format="plain") | split(pat="+++"))[1] -%}
+{%- set wl = [l for l in fm | split(pat="\n") if l | trim is starting_with(pat="weight")] -%}
+{%- set w = (((wl[0] | split(pat="="))[1] | split(pat="#"))[0] | trim | int) if wl else 999999 -%}
+{%- set_global keyed = [...keyed, {"w": w, "e": e}] -%}
+{%- endfor -%}
+{%- if keyed %}
+<ul class="child-list">
+{%- for k in keyed | sort(attribute="w") %}{% set e = k.e %}{% if not e.draft and not e.hidden %}
+  <li><a href="{{ e.permalink | safe }}">{{ e.title }}</a>{% if e.description %}<span>{{ e.description }}</span>{% endif %}</li>
+{%- endif %}{% endfor %}
+</ul>
+{%- endif %}
+{% endcomponent child_list %}
+
+{#- ---- Content components, called from Markdown (see content/_components.md) ----
+    A blank line after an opening HTML tag lets the Markdown body inside it render. -#}
+
+{#- Inline label, e.g. an ABI version. {{<badge text="ABI v0.1" />}} -#}
+{% component badge(text) %}<span class="badge">{{ text }}</span>{% endcomponent badge %}
+
+{#- Note / ABI / warning block with a 2px accent bar. -#}
+{% component callout(kind="note", title="") %}
+<aside class="callout callout-{{ kind }}">
+{%- if title %}
+<p class="callout-title">{{ title }}</p>
+{%- endif %}
+
+{{ body | safe }}
+
+</aside>
+{% endcomponent callout %}
+
+{#- Language tabs. Each tab is a panel with a label; js/tabs.js builds the tab
+    list. Without JavaScript the panels show stacked, each under its label. -#}
+{% component tabs() %}
+<div class="tabs">
+
+{{ body | safe }}
+
+</div>
+{% endcomponent tabs %}
+
+{% component tab(label) %}
+<div class="tab-panel" data-label="{{ label }}">
+<p class="tab-label" aria-hidden="true">{{ label }}</p>
+
+{{ body | safe }}
+
+</div>
+{% endcomponent tab %}
+
+{#- Grid of link cards. href starting "@/" is a content path resolved with get_url.
+    A card's body (plain text or inline HTML, not Markdown) is its description. -#}
+{% component cards() %}
+<div class="cards">
+
+{{ body | safe }}
+
+</div>
+{% endcomponent cards %}
+
+{% component card(title, href) %}
+<a class="card" href="{% if href is starting_with(pat='@/') %}{{ get_url(path=href) | safe }}{% else %}{{ href }}{% endif %}">
+<span class="card-title">{{ title }}</span>
+<span class="card-body">{{ body | trim | safe }}</span>
+</a>
+{% endcomponent card %}
+
+{#- A file from the repository's examples/ directory, verbatim and highlighted.
+    Reads docs/_external/examples/<path>, which tools/sync_external.py copies. -#}
+{% component example(path, lang="c") %}
+<figure class="example" data-path="{{ path }}">
+
+~~~~~~~~{{ lang }}
+{{ load_data(path="_external/examples/" ~ path, format="plain") | trim_end | safe }}
+~~~~~~~~
+
+<figcaption><a href="https://github.com/twanman1412/axon/blob/master/examples/{{ path }}">examples/{{ path }}</a> on GitHub</figcaption>
+</figure>
+{% endcomponent example %}
+
+{#- The repository's ROADMAP.md, the single source for planned versions. Reads
+    docs/_external/ROADMAP.md, which tools/sync_external.py copies; the page's
+    Markdown renders it. -#}
+{% component roadmap() %}
+<div class="roadmap">
+
+{{ load_data(path="_external/ROADMAP.md", format="plain") | trim_end | safe }}
+
+</div>
+{% endcomponent roadmap %}

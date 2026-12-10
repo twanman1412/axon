@@ -1,0 +1,28 @@
+{%- if page %}{% set title = page.title ~ " · " ~ config.title %}{% set desc = page.description | default(value=config.description) %}{% set url = page.permalink %}
+{%- elif section and section.path != "/" %}{% set title = section.title ~ " · " ~ config.title %}{% set desc = section.description | default(value=config.description) %}{% set url = section.permalink %}
+{%- else %}{% set title = config.title ~ " · terminal editor kernel" %}{% set desc = config.description %}{% set url = config.base_url ~ "/" %}{% endif %}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<meta name="description" content="{{ desc }}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FFF8F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B110C" media="(prefers-color-scheme: dark)">
+<script>(function(){var t;try{t=localStorage.getItem("axon-theme")}catch(e){}if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)})()</script>
+<link rel="preload" href="{{ get_url(path='fonts/IBMPlexSans-Regular-latin.woff2') | safe }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ get_url(path='fonts/IBMPlexSans-SemiBold-latin.woff2') | safe }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ get_url(path='site.css', cachebust=true) | safe }}">
+<link rel="canonical" href="{{ url | safe }}">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="axon">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:url" content="{{ url | safe }}">
+<meta property="og:image" content="{{ get_url(path='img/social.png') | safe }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">

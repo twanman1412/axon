@@ -1,0 +1,285 @@
+// Three zones on desktop: 240px nav rail, 72ch content, 220px "On this page".
+// < 1100px the TOC rail hides; < 760px the nav collapses behind <details>.
+
+$toc-break: 1099px;
+
+// ---------------------------------------------------------------- header
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.site-header-inner {
+  max-width: var(--max-w);
+  height: var(--header-h);
+  margin: 0 auto;
+  padding: 0 var(--page-margin);
+  display: flex;
+  align-items: center;
+  gap: var(--gutter-lg);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(var(--nav-w) - var(--gutter-lg));
+  flex: none;
+  color: var(--on-surface);
+  text-decoration: none;
+  .logo { display: block; width: 28px; height: 28px; }
+  .wordmark { font: 700 20px/1 var(--font-sans); letter-spacing: -0.4px; }
+}
+
+// Logo follows the theme: light logo by default, dark logo for dark mode.
+.logo-dark { display: none !important; }
+[data-theme="dark"] {
+  .logo-light { display: none !important; }
+  .logo-dark { display: block !important; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    .logo-light { display: none !important; }
+    .logo-dark { display: block !important; }
+  }
+}
+
+.search {
+  position: relative;
+  flex: 0 1 320px;
+  min-width: 0;
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--outline);
+    pointer-events: none;
+  }
+  input {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px 0 30px;
+    @include body-sm;
+    color: var(--on-surface);
+    background: var(--surface-container-lowest);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--rounded-sm);
+    transition: border-color var(--state-change);
+    &::placeholder { color: var(--on-surface-variant); opacity: 1; }
+    &:hover { border-color: var(--outline); }
+    &:focus-visible { outline-offset: 0; border-color: var(--primary); }
+  }
+}
+
+.header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--gutter-xs);
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--on-surface-variant);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--rounded);
+  cursor: pointer;
+  transition: color var(--state-change), background-color var(--state-change), border-color var(--state-change);
+  &:hover { color: var(--on-surface); background: var(--surface-container); border-color: var(--outline-variant); }
+  svg { display: block; }
+}
+
+#theme-toggle {
+  svg { display: none; }
+  &[data-mode="system"] .i-system,
+  &[data-mode="light"] .i-light,
+  &[data-mode="dark"] .i-dark { display: block; }
+}
+
+// ---------------------------------------------------------------- body grid
+.layout {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--page-margin);
+  display: grid;
+  grid-template-columns: var(--nav-w) minmax(0, var(--content-w)) var(--toc-w);
+  justify-content: space-between;
+  column-gap: var(--gutter-xl);
+}
+
+.content {
+  min-width: 0;
+  padding: var(--gutter-xl) 0 var(--section);
+}
+
+// ---------------------------------------------------------------- nav rail
+.sidebar {
+  position: sticky;
+  top: var(--header-h);
+  align-self: start;
+  max-height: calc(100vh - var(--header-h));
+  overflow-y: auto;
+  padding: var(--gutter-xl) var(--gutter-sm) var(--gutter-xl) 0;
+  scrollbar-width: thin;
+}
+
+.nav-toggle > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--gutter-sm);
+  @include label-lg;
+  color: var(--on-surface);
+  cursor: pointer;
+  list-style: none;
+  &::-webkit-details-marker { display: none; }
+}
+
+// Desktop: the menu is always open; the summary is only a mobile control.
+// Browsers without ::details-content keep a working "Menu" summary instead.
+@supports selector(::details-content) {
+  @media (min-width: 760px) {
+    .nav-toggle > summary { display: none; }
+    .nav-toggle::details-content { content-visibility: visible; display: contents; }
+  }
+}
+
+.site-nav {
+  ul { list-style: none; margin: 0; padding: 0; }
+  a {
+    display: block;
+    padding: 5px 12px;
+    margin-left: -2px;
+    @include body-sm;
+    color: var(--on-surface-variant);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    border-radius: 0 var(--rounded-sm) var(--rounded-sm) 0;
+    transition: color var(--state-change), background-color var(--state-change);
+    &:hover { color: var(--on-surface); background: var(--surface-container-low); }
+    &.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-left-color: var(--primary);
+      background: var(--surface-container-low);
+    }
+  }
+  > ul { border-left: 1px solid var(--outline-variant); margin-left: 1px; }
+  .nav-group { margin-top: var(--gutter-md); }
+  .nav-group > .nav-group-title {
+    @include label-lg;
+    color: var(--on-surface);
+  }
+  .nav-group .nav-group { margin-top: var(--gutter-xs); }
+  .nav-group .nav-group > .nav-group-title { @include body-sm; font-weight: 600; }
+  .nav-group ul a { padding-left: 20px; }
+  .nav-group .nav-group ul a { padding-left: 28px; }
+}
+
+// ---------------------------------------------------------------- TOC rail
+.toc-rail {
+  position: sticky;
+  top: var(--header-h);
+  align-self: start;
+  max-height: calc(100vh - var(--header-h));
+  overflow-y: auto;
+  padding: var(--gutter-xl) 0;
+}
+
+.toc {
+  .toc-title {
+    margin: 0 0 var(--gutter-sm);
+    @include label-sm;
+    color: var(--on-surface-variant);
+  }
+  ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--outline-variant); }
+  ul ul { border: 0; }
+  a {
+    display: block;
+    padding: 3px 0 3px 12px;
+    @include body-sm;
+    color: var(--on-surface-variant);
+    text-decoration: none;
+    &:hover { color: var(--primary); }
+  }
+  ul ul a { padding-left: 24px; }
+}
+
+// ---------------------------------------------------------------- footer
+.site-footer {
+  border-top: 1px solid var(--outline-variant);
+  background: var(--surface-container-low);
+}
+
+.site-footer-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: var(--gutter-lg) var(--page-margin);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--gutter-sm) var(--gutter-lg);
+  @include body-sm;
+  color: var(--on-surface-variant);
+  p { margin: 0; }
+  ul { display: flex; gap: var(--gutter-lg); list-style: none; margin: 0; padding: 0; }
+  a { color: var(--on-surface-variant); }
+  a:hover { color: var(--primary); }
+}
+
+// ---------------------------------------------------------------- section lists
+.child-list {
+  list-style: none;
+  padding: 0 !important;
+  border-top: 1px solid var(--outline-variant);
+  li { margin: 0 !important; padding: 12px 0; border-bottom: 1px solid var(--outline-variant); }
+  a { @include title-md; text-decoration: none; }
+  span { display: block; margin-top: 2px; @include body-sm; color: var(--on-surface-variant); }
+}
+
+// ---------------------------------------------------------------- breakpoints
+@media (max-width: $toc-break) {
+  .layout { grid-template-columns: var(--nav-w) minmax(0, var(--content-w)); }
+  .toc-rail { display: none; }
+}
+
+@media (max-width: $mobile) {
+  :root { --page-margin: 16px; --header-h: 52px; }
+  .site-header-inner { gap: 12px; }
+  .brand { width: auto; .wordmark { font-size: 18px; } }
+  .search { flex: 1 1 auto; }
+
+  .layout { display: block; }
+  .sidebar {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 5;
+    max-height: none;
+    overflow: visible;
+    margin: 0 calc(-1 * var(--page-margin));
+    padding: 0;
+    border-bottom: 1px solid var(--outline-variant);
+    background: var(--surface);
+  }
+  .nav-toggle > summary { padding: 10px var(--page-margin); }
+  .nav-toggle[open] > summary { border-bottom: 1px solid var(--outline-variant); }
+  .nav-toggle[open] .site-nav {
+    max-height: calc(100vh - var(--header-h) - 41px);
+    overflow-y: auto;
+    padding: var(--gutter-md) var(--page-margin) var(--gutter-lg);
+  }
+  .content { padding-top: var(--gutter-lg); }
+}
+
+// Logo on the home page; reuses the .logo-light/.logo-dark theme switch above.
+.home-logo { width: 96px; height: 96px; margin: 0 0 16px; }

@@ -1,0 +1,12 @@
+{%- if page %}{% set src = page.relative_path %}{% elif section %}{% set src = section.relative_path %}{% else %}{% set src = "" %}{% endif -%}
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>axon is released under the <a href="{{ config.extra.repo }}/blob/{{ config.extra.branch }}/LICENSE">MIT licence</a>.</p>
+    <ul>
+      <li><a href="{{ config.extra.repo }}">GitHub</a></li>
+      {%- if src %}
+      <li><a href="{{ config.extra.repo }}/edit/{{ config.extra.branch }}/docs/content/{{ src }}">Edit this page</a></li>
+      {%- endif %}
+    </ul>
+  </div>
+</footer>
