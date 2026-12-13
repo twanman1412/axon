@@ -14,6 +14,7 @@ Each is an ordinary plugin: you can disable or replace any of them.
 | `cursor` | `buffer`, `view` | The cursor and the `cursor` service. |
 | `motions` | `cursor` | `h` `j` `k` `l` and `q`. |
 | `statusline` | `cursor`, `buffer` | A status line on the bottom edge. |
+| `mode` | — | Editing modes and the `mode` service. |
 
 `motions` and `statusline` need `cursor`. Without it they are skipped with
 a `cursor v1 missing` [diagnostic](@/using/diagnostics.md).
@@ -63,6 +64,31 @@ NAME  LINE:COL
 started without a file. `LINE` and `COL` start at 1 and follow the cursor;
 `COL` counts characters, not bytes. The line is redrawn on `cursor.moved` and
 on `resize`.
+
+## mode
+
+Holds the current editing mode and routes keys to it. A mode is only a name:
+1 to 31 bytes of `a`–`z`, `0`–`9`, `_` and `-`. What a mode does belongs to
+the plugins that handle its keys.
+
+- Subscribes to `key` and re-emits each key as `mode.<current>.key` with the
+  same `const struct axon_key_event *` payload. The result of that emit is the
+  result for `key`: a key no mode handler consumes passes on to
+  lower-priority `key` handlers, and then to the kernel's `Ctrl-C` fallback.
+  Several plugins can handle one mode; they run in priority order, as for any
+  event.
+- Provides the service `mode`, version 1.0 (`struct axon_mode_v1` in
+  `plugins/mode/mode.h`): `current` and `set`. `set` refuses an invalid name
+  with `AXON_ERR` and does nothing when the name is already current.
+- Registers the command `mode.set`, which takes a mode name as its argument.
+- Emits `mode.changed` after the mode changes, with the new name
+  (`const char *`) as payload.
+- Starts in `normal`. Set `initial` in `[plugin.mode]` to start in another
+  mode. An invalid value logs a warning and falls back to `normal`.
+
+```c
+h->subscribe(h, AXON_MODE_KEY_EVENT("insert"), on_insert_key, NULL);
+```
 
 ## Replacing one
 

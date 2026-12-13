@@ -126,3 +126,21 @@ axon_add_test(test_e2e_full)
 target_link_libraries(test_e2e_full PRIVATE pty_run)
 target_compile_definitions(test_e2e_full PRIVATE AXON_BIN="$<TARGET_FILE:axon>")
 add_dependencies(test_e2e_full axon cursor motions statusline)
+
+# mode plugin logic, compiled straight into the test
+add_executable(test_mode_logic test_mode_logic.c ${CMAKE_SOURCE_DIR}/plugins/mode/mode_logic.c)
+target_include_directories(test_mode_logic PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/plugins)
+target_compile_options(test_mode_logic PRIVATE -Wall -Wextra -Werror)
+add_test(NAME test_mode_logic COMMAND test_mode_logic)
+
+set(AXON_FX_MODE_OUT ${CMAKE_BINARY_DIR}/test-plugins/mode)
+add_library(fx_mode MODULE fixtures/fx_mode.c)
+set_target_properties(fx_mode PROPERTIES PREFIX "" LIBRARY_OUTPUT_DIRECTORY ${AXON_FX_MODE_OUT})
+target_include_directories(fx_mode PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/plugins)
+target_compile_options(fx_mode PRIVATE -Wall -Wextra -Werror)
+
+axon_add_test(test_e2e_mode)
+target_link_libraries(test_e2e_mode PRIVATE pty_run)
+target_compile_definitions(test_e2e_mode PRIVATE AXON_BIN="$<TARGET_FILE:axon>"
+                           AXON_FX_MODE="$<TARGET_FILE:fx_mode>")
+add_dependencies(test_e2e_mode axon mode fx_mode)
