@@ -22,7 +22,7 @@ static const char *after_alt_exit(const struct pty_result *r) {
 }
 
 TEST(e2e_motions_jjl) {
-    char *dir = pty_plugin_dir((const char *[]){"cursor", "motions", NULL});
+    char *dir = pty_plugin_dir((const char *[]){"cursor", "mode", "motions", NULL});
     const char *argv[] = {AXON_BIN, "--plugin-dir", dir, small_path, NULL};
     struct pty_step steps[] = {{.wait_for = PTY_READY, .input = "jjl", .len = 3},
                                {.delay_ms = 100, .input = "q", .len = 1}};
@@ -35,7 +35,7 @@ TEST(e2e_motions_jjl) {
 }
 
 TEST(e2e_motions_scroll) {
-    char *dir = pty_plugin_dir((const char *[]){"cursor", "motions", NULL});
+    char *dir = pty_plugin_dir((const char *[]){"cursor", "mode", "motions", NULL});
     const char *argv[] = {AXON_BIN, "--plugin-dir", dir, big_path, NULL};
     struct pty_step steps[] = {{.wait_for = PTY_READY, .input = "jjjjjjjjjjjjjjj", .len = 15},
                                {.delay_ms = 100, .input = "q", .len = 1}};
@@ -51,13 +51,55 @@ TEST(e2e_motions_scroll) {
 }
 
 TEST(e2e_motions_missing_cursor) {
-    char *dir = pty_plugin_dir((const char *[]){"motions", NULL});
+    char *dir = pty_plugin_dir((const char *[]){"mode", "motions", NULL});
     const char *argv[] = {AXON_BIN, "--plugin-dir", dir, small_path, NULL};
     struct pty_step steps[] = {{.wait_for = PTY_READY, .input = "\x03", .len = 1}};
     struct pty_result r = pty_run(argv, 24, 80, steps, 1, TIMEOUT_MS);
     CHECK(exited_ok(&r));
     CHECK(contains(&r, "axon: 1 plugin problem (motions skipped: cursor v1 missing)"));
     CHECK(strstr(after_alt_exit(&r), "  - motions skipped: cursor v1 missing") != NULL);
+    pty_result_free(&r);
+    pty_plugin_dir_free(dir);
+}
+
+/* In insert, `j` and `q` are swallowed; Esc returns to normal, where they work. */
+TEST(e2e_motions_insert_round_trip) {
+    char *dir = pty_plugin_dir((const char *[]){"cursor", "mode", "motions", "insert", NULL});
+    const char *argv[] = {AXON_BIN, "--plugin-dir", dir, small_path, NULL};
+    struct pty_step steps[] = {{.wait_for = PTY_READY, .input = "ijjq", .len = 4},
+                               {.delay_ms = 100, .input = "\x1b", .len = 1},
+                               {.delay_ms = 200, .input = "j", .len = 1},
+                               {.delay_ms = 100, .input = "q", .len = 1}};
+    struct pty_result r = pty_run(argv, 24, 80, steps, 4, TIMEOUT_MS);
+    CHECK(exited_ok(&r));
+    const char *c = pty_last_cursor(&r);
+    CHECK(c && strcmp(c, "2;1") == 0);
+    pty_result_free(&r);
+    pty_plugin_dir_free(dir);
+}
+
+/* Without an insert plugin, `i` still switches mode and nothing handles insert
+ * keys: they fall through, so only the kernel's Ctrl-C fallback acts. */
+TEST(e2e_motions_insert_unhandled) {
+    char *dir = pty_plugin_dir((const char *[]){"cursor", "mode", "motions", NULL});
+    const char *argv[] = {AXON_BIN, "--plugin-dir", dir, small_path, NULL};
+    struct pty_step steps[] = {{.wait_for = PTY_READY, .input = "ijq", .len = 3},
+                               {.delay_ms = 100, .input = "\x03", .len = 1}};
+    struct pty_result r = pty_run(argv, 24, 80, steps, 2, TIMEOUT_MS);
+    CHECK(exited_ok(&r));
+    const char *c = pty_last_cursor(&r);
+    CHECK(c && strcmp(c, "1;1") == 0);
+    pty_result_free(&r);
+    pty_plugin_dir_free(dir);
+}
+
+TEST(e2e_motions_missing_mode) {
+    char *dir = pty_plugin_dir((const char *[]){"cursor", "motions", NULL});
+    const char *argv[] = {AXON_BIN, "--plugin-dir", dir, small_path, NULL};
+    struct pty_step steps[] = {{.wait_for = PTY_READY, .input = "\x03", .len = 1}};
+    struct pty_result r = pty_run(argv, 24, 80, steps, 1, TIMEOUT_MS);
+    CHECK(exited_ok(&r));
+    CHECK(contains(&r, "motions skipped: mode v1 missing"));
     pty_result_free(&r);
     pty_plugin_dir_free(dir);
 }
@@ -82,6 +124,9 @@ int main(void) {
     RUN(e2e_motions_jjl);
     RUN(e2e_motions_scroll);
     RUN(e2e_motions_missing_cursor);
+    RUN(e2e_motions_insert_round_trip);
+    RUN(e2e_motions_insert_unhandled);
+    RUN(e2e_motions_missing_mode);
 
     unlink(small_path);
     unlink(big_path);

@@ -1,5 +1,6 @@
 #include "axon/axon.h"
 #include "cursor/cursor.h"
+#include "mode/mode.h"
 
 static int on_key(const struct axon_host *h, const char *event, const void *payload, void *ud) {
     (void)event;
@@ -14,6 +15,9 @@ static int on_key(const struct axon_host *h, const char *event, const void *payl
     case 'k': cmd = "cursor.up"; break;
     case 'l': cmd = "cursor.right"; break;
     case 'q': cmd = "quit"; break;
+    case 'i':
+        h->run_command(h, "mode.set", "insert");
+        return AXON_CONSUMED;
     default: return AXON_CONTINUE;
     }
     h->run_command(h, cmd, NULL);
@@ -22,11 +26,13 @@ static int on_key(const struct axon_host *h, const char *event, const void *payl
 
 static int motions_init(const struct axon_host *h, void **ctx) {
     *ctx = NULL;
-    return h->subscribe(h, AXON_EVENT_KEY, on_key, NULL);
+    return h->subscribe(h, AXON_MODE_KEY_EVENT("normal"), on_key, NULL);
 }
 
 static const struct axon_service_decl deps[] = {
-    {AXON_CURSOR_SERVICE, AXON_CURSOR_MAJOR, AXON_CURSOR_MINOR}, {0}};
+    {AXON_CURSOR_SERVICE, AXON_CURSOR_MAJOR, AXON_CURSOR_MINOR},
+    {AXON_MODE_SERVICE, AXON_MODE_MAJOR, AXON_MODE_MINOR},
+    {0}};
 
 AXON_PLUGIN = {
     .size = sizeof(struct axon_plugin_desc),

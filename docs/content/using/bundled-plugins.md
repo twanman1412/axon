@@ -12,12 +12,14 @@ Each is an ordinary plugin: you can disable or replace any of them.
 | Plugin | Needs | Adds |
 | --- | --- | --- |
 | `cursor` | `buffer`, `view` | The cursor and the `cursor` service. |
-| `motions` | `cursor` | `h` `j` `k` `l` and `q`. |
+| `motions` | `cursor`, `mode` | `h` `j` `k` `l`, `i` and `q` in normal mode. |
 | `statusline` | `cursor`, `buffer` | A status line on the bottom edge. |
 | `mode` | — | Editing modes and the `mode` service. |
+| `insert` | `mode` | Insert mode; `Esc` returns to normal. |
 
 `motions` and `statusline` need `cursor`. Without it they are skipped with
-a `cursor v1 missing` [diagnostic](@/using/diagnostics.md).
+a `cursor v1 missing` [diagnostic](@/using/diagnostics.md). `motions` and
+`insert` need `mode` in the same way.
 
 ## cursor
 
@@ -37,8 +39,8 @@ stays visible and places the terminal cursor. It has no key bindings.
 
 ## motions
 
-Turns keys into commands. It subscribes to the `key` event and handles plain
-keys, with no modifiers:
+Turns normal-mode keys into commands. It subscribes to `mode.normal.key` and
+handles plain keys, with no modifiers:
 
 | Key | Command |
 | --- | --- |
@@ -46,6 +48,7 @@ keys, with no modifiers:
 | `j` | `cursor.down` |
 | `k` | `cursor.up` |
 | `l` | `cursor.right` |
+| `i` | `mode.set insert` |
 | `q` | `quit` |
 
 A handled key is consumed. Every other key, and any key with `Ctrl`, `Alt` or
@@ -90,6 +93,13 @@ the plugins that handle its keys.
 h->subscribe(h, AXON_MODE_KEY_EVENT("insert"), on_insert_key, NULL);
 ```
 
+## insert
+
+Handles `mode.insert.key`. `Esc` runs `mode.set normal`. Characters typed
+without `Ctrl` or `Alt` are consumed and, until the buffer can be edited,
+dropped, so they never reach normal-mode bindings. Special keys and keys with
+`Ctrl` or `Alt` pass through, so `Ctrl-C` still quits.
+
 ## Replacing one
 
 - `cursor` is replaced through its service. Write a plugin that provides
@@ -98,5 +108,5 @@ h->subscribe(h, AXON_MODE_KEY_EVENT("insert"), on_insert_key, NULL);
 - `statusline` claims an edge region, and edge regions never conflict: a
   second status line plugin would stack next to it. To replace it, set
   `enabled = false` in `[plugin.statusline]` and load the other plugin.
-- `motions` provides no service. Disable it the same way and load your own key
+- `motions` and `insert` provide no service. Disable it the same way and load your own key
   handler.

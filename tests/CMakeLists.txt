@@ -114,7 +114,7 @@ add_test(NAME test_cursor_logic COMMAND test_cursor_logic)
 axon_add_test(test_e2e_motions)
 target_link_libraries(test_e2e_motions PRIVATE pty_run)
 target_compile_definitions(test_e2e_motions PRIVATE AXON_BIN="$<TARGET_FILE:axon>")
-add_dependencies(test_e2e_motions axon cursor motions)
+add_dependencies(test_e2e_motions axon cursor mode motions insert)
 
 # statusline formatting, compiled straight into the test
 add_executable(test_statusline_format test_statusline_format.c ${CMAKE_SOURCE_DIR}/plugins/statusline/format.c)
@@ -125,7 +125,7 @@ add_test(NAME test_statusline_format COMMAND test_statusline_format)
 axon_add_test(test_e2e_full)
 target_link_libraries(test_e2e_full PRIVATE pty_run)
 target_compile_definitions(test_e2e_full PRIVATE AXON_BIN="$<TARGET_FILE:axon>")
-add_dependencies(test_e2e_full axon cursor motions statusline)
+add_dependencies(test_e2e_full axon cursor mode motions statusline)
 
 # mode plugin logic, compiled straight into the test
 add_executable(test_mode_logic test_mode_logic.c ${CMAKE_SOURCE_DIR}/plugins/mode/mode_logic.c)

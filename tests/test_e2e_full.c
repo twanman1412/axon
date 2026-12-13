@@ -18,7 +18,7 @@ static bool exited_ok(const struct pty_result *r) {
 }
 
 TEST(e2e_full_flow) {
-    char *dir = pty_plugin_dir((const char *[]){"cursor", "motions", "statusline", NULL});
+    char *dir = pty_plugin_dir((const char *[]){"cursor", "mode", "motions", "statusline", NULL});
     const char *argv[] = {AXON_BIN, "--plugin-dir", dir, path, NULL};
     struct pty_step steps[] = {{.wait_for = PTY_READY, .input = "jjl", .len = 3},
                                {.delay_ms = 100, .input = "q", .len = 1}};
@@ -33,7 +33,7 @@ TEST(e2e_full_flow) {
 }
 
 TEST(e2e_full_statusline_bottom_row) {
-    char *dir = pty_plugin_dir((const char *[]){"cursor", "motions", "statusline", NULL});
+    char *dir = pty_plugin_dir((const char *[]){"cursor", "mode", "motions", "statusline", NULL});
     const char *argv[] = {AXON_BIN, "--plugin-dir", dir, path, NULL};
     struct pty_step steps[] = {{.wait_for = PTY_READY, .input = "q", .len = 1}};
     struct pty_result r = pty_run(argv, 24, 80, steps, 1, TIMEOUT_MS);
@@ -53,7 +53,7 @@ TEST(e2e_full_statusline_bottom_row) {
 }
 
 TEST(e2e_full_config_disable) {
-    char *dir = pty_plugin_dir((const char *[]){"cursor", "motions", "statusline", NULL});
+    char *dir = pty_plugin_dir((const char *[]){"cursor", "mode", "motions", "statusline", NULL});
     const char *argv[] = {AXON_BIN, "--plugin-dir", dir, path, NULL};
     struct pty_step steps[] = {{.wait_for = PTY_READY, .input = "q", .len = 1}};
     struct pty_result r = pty_run_config("[plugin.statusline]\nenabled = false\n", argv, 24, 80,
