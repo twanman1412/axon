@@ -13,7 +13,7 @@ Each is an ordinary plugin: you can disable or replace any of them.
 | --- | --- | --- |
 | `cursor` | `buffer`, `view` | The cursor and the `cursor` service. |
 | `motions` | `cursor`, `mode` | `h` `j` `k` `l`, `i` and `q` in normal mode. |
-| `statusline` | `cursor`, `buffer` | A status line on the bottom edge. |
+| `statusline` | `cursor`, `buffer` | A status line on the bottom edge, with the mode when `mode` is loaded. |
 | `mode` | — | Editing modes and the `mode` service. |
 | `insert` | `mode` | Insert mode; `Esc` returns to normal. |
 
@@ -60,13 +60,17 @@ when nothing consumed it.
 Claims a one-row region on the bottom edge and draws it in reverse video:
 
 ```text
-NAME  LINE:COL
+MODE  NAME  LINE:COL
 ```
+
+`MODE` is the current [mode](#mode) in capitals, such as `NORMAL`. It is left
+out, with its separator, when the `mode` plugin is not loaded; `mode` is
+looked up when drawing, not declared as a dependency.
 
 `NAME` is the file name without its directory, or `[No Name]` when axon was
 started without a file. `LINE` and `COL` start at 1 and follow the cursor;
 `COL` counts characters, not bytes. The line is redrawn on `cursor.moved` and
-on `resize`.
+on `resize`, and on `mode.changed`.
 
 ## mode
 

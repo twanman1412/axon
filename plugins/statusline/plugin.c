@@ -2,9 +2,10 @@
 #include "axon/buffer.h"
 #include "cursor/cursor.h"
 #include "format.h"
+#include "mode/mode.h"
 
 static struct {
-    const struct axon_service_ref *buffer, *cursor;
+    const struct axon_service_ref *buffer, *cursor, *mode;
 } S;
 
 #define BUF ((const struct axon_buffer_v1 *)S.buffer->vtable)
@@ -21,8 +22,15 @@ static void draw(const struct axon_host *h, axon_region region, void *ud) {
     axon_buffer_id id = BUF->current(S.buffer->self);
     struct axon_line l = BUF->line(S.buffer->self, id, p.line);
     size_t col = statusline_codepoint_col(l.utf8, l.len, p.col);
+    /* mode is optional and not a dependency, so it may load after us: look it up
+     * when drawing. The ref stays valid once found. */
+    if (!S.mode)
+        S.mode = h->get(h, AXON_MODE_SERVICE, AXON_MODE_MAJOR, AXON_MODE_MINOR);
+    const char *mode =
+        S.mode ? ((const struct axon_mode_v1 *)S.mode->vtable)->current(S.mode->self) : NULL;
     char text[512];
-    size_t n = statusline_format(text, sizeof text, BUF->path(S.buffer->self, id), p.line, col);
+    size_t n =
+        statusline_format(text, sizeof text, mode, BUF->path(S.buffer->self, id), p.line, col);
     h->draw_text(h, region, 0, 0, text, n, st);
 }
 
@@ -49,7 +57,8 @@ static int statusline_init(const struct axon_host *h, void **ctx) {
     if (h->claim_region(h, &spec, draw, NULL) < 0)
         return AXON_ERR;
     if (h->subscribe(h, AXON_CURSOR_EVENT_MOVED, on_redraw, NULL) != AXON_OK ||
-        h->subscribe(h, AXON_EVENT_RESIZE, on_redraw, NULL) != AXON_OK)
+        h->subscribe(h, AXON_EVENT_RESIZE, on_redraw, NULL) != AXON_OK ||
+        h->subscribe(h, AXON_MODE_EVENT_CHANGED, on_redraw, NULL) != AXON_OK)
         return AXON_ERR;
     return AXON_OK;
 }
