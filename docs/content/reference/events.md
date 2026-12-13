@@ -1,6 +1,6 @@
 +++
 title = "Events"
-description = "Every event the kernel and the bundled cursor plugin emit, with payload types and timing."
+description = "Every event the kernel and the bundled plugins emit, with payload types and timing."
 weight = 30
 +++
 
@@ -18,6 +18,7 @@ the handler call; copy what you keep.
 ```
 
 ```c
+#define AXON_BUFFER_EVENT_CHANGED "buffer.changed" /* const struct axon_buffer_change * */
 #define AXON_CURSOR_EVENT_MOVED "cursor.moved" /* payload: const axon_pos * */
 ```
 
@@ -28,6 +29,7 @@ the handler call; copy what you keep.
 | `AXON_EVENT_KEY` | `key` | `const struct axon_key_event *` | kernel |
 | `AXON_EVENT_RESIZE` | `resize` | `const struct axon_resize_event *` | kernel |
 | `AXON_EVENT_SHUTDOWN` | `shutdown` | `NULL` | kernel |
+| `AXON_BUFFER_EVENT_CHANGED` | `buffer.changed` | `const struct axon_buffer_change *` | kernel's buffer service (`include/axon/buffer.h`) |
 | `AXON_CURSOR_EVENT_MOVED` | `cursor.moved` | `const axon_pos *` | cursor plugin (`plugins/cursor/cursor.h`) |
 
 The kernel ignores what its own `emit` returns, except for `key` and
@@ -79,6 +81,20 @@ After the terminal was resized (`SIGWINCH`) and the layout recomputed.
 
 Once, after the main loop stopped, before any `deinit`. Emitted only when
 `startup` was.
+
+## `buffer.changed` {#buffer-changed}
+
+```c
+struct axon_buffer_change {
+    axon_buffer_id id;
+    axon_pos from, old_to, new_to;
+};
+```
+
+After every successful [`replace`](@/reference/buffer-service.md#replace),
+whoever called it. The text that was `[from, old_to)` is now
+`[from, new_to)`; positions after `old_to` moved accordingly. The kernel
+also schedules a redraw. Lines read before the edit are no longer valid.
 
 ## `cursor.moved` {#cursor-moved}
 

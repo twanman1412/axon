@@ -153,6 +153,33 @@ static void frame(void *ud) {
     k->back = t;
 }
 
+/* ---- buffer ---- */
+
+static void on_buffer_change(const struct axon_buffer_change *c, void *ud) {
+    struct kernel *k = ud;
+    k->redraw = true;
+    reg_emit(k->reg, AXON_BUFFER_EVENT_CHANGED, c);
+}
+
+/* Saves through the outermost layer, so a wrapper sees it. */
+static int save_cmd(const struct axon_host *h, const char *args, void *ud) {
+    (void)args;
+    (void)ud;
+    const struct axon_service_ref *ref =
+        h->get(h, AXON_BUFFER_SERVICE, AXON_BUFFER_MAJOR, AXON_BUFFER_MINOR);
+    if (!ref)
+        return AXON_ERR;
+    const struct axon_buffer_v1 *vt = ref->vtable;
+    axon_buffer_id id = vt->current(ref->self);
+    if (vt->save(ref->self, id) != AXON_OK) {
+        const char *path = vt->path(ref->self, id);
+        h->log(h, AXON_LOG_ERROR, "cannot save %s: %s", path ? path : "[No Name]",
+               path ? strerror(errno) : "no file name");
+        return AXON_ERR;
+    }
+    return AXON_OK;
+}
+
 /* ---- input ---- */
 
 static int quit_cmd(const struct axon_host *h, const char *args, void *ud) {
@@ -340,6 +367,8 @@ int kernel_main(int argc, char **argv) {
                 k->buf);
     kh->provide(kh, AXON_VIEW_SERVICE, AXON_VIEW_MAJOR, AXON_VIEW_MINOR, view_vtable(), k->view);
     kh->register_command(kh, "quit", quit_cmd, k);
+    kh->register_command(kh, "buffer.save", save_cmd, k);
+    buffer_on_change(k->buf, on_buffer_change, k);
     inited[n] = true;
 
     size_t ninit = 0;
