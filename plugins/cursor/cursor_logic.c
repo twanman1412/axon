@@ -15,16 +15,21 @@ static size_t cp_count(struct axon_line l) {
     return n;
 }
 
-/* Byte offset of the idx-th codepoint, clamped to the last codepoint. */
+/* Highest codepoint index the cursor may take on line l. */
+static size_t last_index(const struct cursor_state *s, struct axon_line l) {
+    size_t n = cp_count(l);
+    return s->past_end ? n : (n ? n - 1 : 0);
+}
+
+/* Byte offset of the idx-th codepoint; the line end (before a \r) past the last. */
 static size_t byte_of_index(struct axon_line l, size_t idx) {
-    size_t e = eff_len(l), n = 0, last = 0;
+    size_t e = eff_len(l), n = 0;
     for (size_t i = 0; i < e; i++) {
         if (is_cont(l.utf8[i])) continue;
-        last = i;
         if (n == idx) return i;
         n++;
     }
-    return last;
+    return e;
 }
 
 static size_t clamp_line(const struct axon_buffer_v1 *b, void *bself, axon_buffer_id id,
@@ -57,18 +62,15 @@ void cursor_move(struct cursor_state *s, const struct axon_buffer_v1 *b, void *b
             target = cur > (uint64_t)INT64_MAX - (uint64_t)dl ? INT64_MAX : (int64_t)cur + dl;
         s->pos.line = clamp_line(b, bself, id, target);
         l = b->line(bself, id, s->pos.line);
-        size_t last = cp_count(l);
-        last = last ? last - 1 : 0;
+        size_t last = last_index(s, l);
         idx = s->want < last ? s->want : last;
     } else {
-        size_t last = cp_count(l);
-        last = last ? last - 1 : 0;
+        size_t last = last_index(s, l);
         if (idx > last) idx = last;
     }
 
     if (dc != 0) {
-        size_t last = cp_count(l);
-        last = last ? last - 1 : 0;
+        size_t last = last_index(s, l);
         if (dc < 0) {
             uint64_t mag = (uint64_t)0 - (uint64_t)dc;
             idx = mag > idx ? 0 : idx - (size_t)mag;
@@ -84,14 +86,26 @@ void cursor_set(struct cursor_state *s, const struct axon_buffer_v1 *b, void *bs
     size_t count = b->line_count(bself, id);
     s->pos.line = p.line >= count ? (count ? count - 1 : 0) : p.line;
     struct axon_line l = b->line(bself, id, s->pos.line);
-    size_t last = cp_count(l);
-    last = last ? last - 1 : 0;
+    size_t last = last_index(s, l);
     size_t col = p.col > eff_len(l) ? eff_len(l) : p.col;
     while (col > 0 && col < eff_len(l) && is_cont(l.utf8[col])) col--; /* start of the codepoint */
     size_t idx = cursor_codepoint_index(l.utf8, eff_len(l), col);
     if (idx > last) idx = last;
     s->pos.col = byte_of_index(l, idx);
     s->want = idx;
+}
+
+static int pos_cmp(axon_pos a, axon_pos b) {
+    if (a.line != b.line) return a.line < b.line ? -1 : 1;
+    return a.col < b.col ? -1 : a.col > b.col;
+}
+
+axon_pos cursor_shift(axon_pos p, const struct axon_buffer_change *c) {
+    if (pos_cmp(p, c->from) <= 0 && pos_cmp(p, c->old_to) < 0) return p; /* before */
+    if (pos_cmp(p, c->old_to) < 0) return c->from;                       /* inside */
+    axon_pos r = {p.line - c->old_to.line + c->new_to.line, p.col};
+    if (p.line == c->old_to.line) r.col = p.col - c->old_to.col + c->new_to.col;
+    return r;
 }
 
 size_t cursor_scroll(size_t top, uint32_t height, size_t line) {

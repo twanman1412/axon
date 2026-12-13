@@ -40,7 +40,7 @@ TEST(cursor_clamp_down_at_end)
 TEST(cursor_clamp_up_at_top)
 {
     LINES("a", "b");
-    struct cursor_state s = {{1, 0}, 0};
+    struct cursor_state s = {.pos = {1, 0}, .want = 0};
     MOVE(s, -10, 0);
     CHECK_INT(s.pos.line, 0);
 }
@@ -166,8 +166,52 @@ TEST(cursor_scroll_zero_height)
     CHECK_INT(cursor_scroll(7, 0, 0), 7);
 }
 
+TEST(cursor_past_end)
+{
+    LINES("abc", "x\xc3\xa9", "", "de\r");
+    struct cursor_state s = {.past_end = true};
+    MOVE(s, 0, 10);
+    CHECK_INT(s.pos.col, 3);          /* after 'c' */
+    MOVE(s, 1, 0);
+    CHECK_INT(s.pos.col, 3);          /* after "xé" (3 bytes, 2 chars) */
+    MOVE(s, 1, 0);
+    CHECK_INT(s.pos.col, 0);          /* empty line */
+    MOVE(s, 1, 0);
+    CHECK_INT(s.pos.col, 2);          /* before the \r */
+    cursor_set(&s, &fake, NULL, 1, (axon_pos){0, 99});
+    CHECK_INT(s.pos.col, 3);
+    s.past_end = false;               /* turning it off re-clamps on the next set */
+    cursor_set(&s, &fake, NULL, 1, s.pos);
+    CHECK_INT(s.pos.col, 2);
+}
+
+#define SH(pl, pc, fl, fc, ol, oc, nl, nc)                                     \
+    cursor_shift((axon_pos){pl, pc}, &(struct axon_buffer_change){             \
+                     1, {fl, fc}, {ol, oc}, {nl, nc}})
+
+TEST(cursor_shift_edits)
+{
+    axon_pos p;
+    p = SH(0, 2, 0, 2, 0, 2, 0, 5); /* insert at the cursor: moves after it */
+    CHECK_INT(p.line, 0); CHECK_INT(p.col, 5);
+    p = SH(0, 1, 0, 2, 0, 2, 0, 5); /* insert after: stays */
+    CHECK_INT(p.col, 1);
+    p = SH(0, 4, 0, 2, 0, 2, 1, 1); /* newline before, same line */
+    CHECK_INT(p.line, 1); CHECK_INT(p.col, 3);
+    p = SH(3, 4, 0, 2, 0, 2, 1, 1); /* later line: only the line moves */
+    CHECK_INT(p.line, 4); CHECK_INT(p.col, 4);
+    p = SH(1, 0, 0, 3, 1, 0, 0, 3); /* join: start of joined line */
+    CHECK_INT(p.line, 0); CHECK_INT(p.col, 3);
+    p = SH(1, 2, 0, 3, 2, 1, 0, 3); /* inside a deleted range */
+    CHECK_INT(p.line, 0); CHECK_INT(p.col, 3);
+    p = SH(2, 3, 0, 3, 2, 1, 0, 3); /* after it on its last line */
+    CHECK_INT(p.line, 0); CHECK_INT(p.col, 5);
+}
+
 int main(void)
 {
+    RUN(cursor_past_end);
+    RUN(cursor_shift_edits);
     RUN(cursor_clamp_down_at_end);
     RUN(cursor_clamp_up_at_top);
     RUN(cursor_right_stops_at_last_char);

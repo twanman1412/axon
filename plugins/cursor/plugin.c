@@ -39,11 +39,19 @@ static void svc_move(void *self, int64_t dl, int64_t dc) {
     apply(host);
 }
 
+static void svc_set_past_end(void *self, bool allow) {
+    C.st.past_end = allow;
+    size_t want = C.st.want;
+    svc_set(self, C.st.pos);
+    C.st.want = want;
+}
+
 static const struct axon_cursor_v1 cursor_vt = {
     .size = sizeof(struct axon_cursor_v1),
     .get = svc_get,
     .set = svc_set,
     .move = svc_move,
+    .set_past_end = svc_set_past_end,
 };
 
 static int cmd_move(const struct axon_host *h, void *ud, int64_t dl, int64_t dc) {
@@ -65,6 +73,17 @@ static int on_reapply(const struct axon_host *h, const char *event, const void *
     return AXON_CONTINUE;
 }
 
+/* Keep the cursor on the same text after an edit (anyone's). */
+static int on_changed(const struct axon_host *h, const char *event, const void *payload, void *ud) {
+    (void)h;
+    (void)event;
+    (void)ud;
+    const struct axon_buffer_change *c = payload;
+    if (c->id == BUF->current(C.buffer->self))
+        svc_set(NULL, cursor_shift(C.st.pos, c));
+    return AXON_CONTINUE;
+}
+
 static int cursor_init(const struct axon_host *h, void **ctx) {
     *ctx = NULL;
     host = h;
@@ -80,7 +99,8 @@ static int cursor_init(const struct axon_host *h, void **ctx) {
         h->register_command(h, "cursor.right", cmd_right, NULL) != AXON_OK)
         return AXON_ERR;
     if (h->subscribe(h, AXON_EVENT_STARTUP, on_reapply, NULL) != AXON_OK ||
-        h->subscribe(h, AXON_EVENT_RESIZE, on_reapply, NULL) != AXON_OK)
+        h->subscribe(h, AXON_EVENT_RESIZE, on_reapply, NULL) != AXON_OK ||
+        h->subscribe(h, AXON_BUFFER_EVENT_CHANGED, on_changed, NULL) != AXON_OK)
         return AXON_ERR;
     return AXON_OK;
 }
