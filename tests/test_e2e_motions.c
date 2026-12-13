@@ -62,22 +62,6 @@ TEST(e2e_motions_missing_cursor) {
     pty_plugin_dir_free(dir);
 }
 
-/* In insert, `j` and `q` are swallowed; Esc returns to normal, where they work. */
-TEST(e2e_motions_insert_round_trip) {
-    char *dir = pty_plugin_dir((const char *[]){"cursor", "mode", "motions", "insert", NULL});
-    const char *argv[] = {AXON_BIN, "--plugin-dir", dir, small_path, NULL};
-    struct pty_step steps[] = {{.wait_for = PTY_READY, .input = "ijjq", .len = 4},
-                               {.delay_ms = 100, .input = "\x1b", .len = 1},
-                               {.delay_ms = 200, .input = "j", .len = 1},
-                               {.delay_ms = 100, .input = "q", .len = 1}};
-    struct pty_result r = pty_run(argv, 24, 80, steps, 4, TIMEOUT_MS);
-    CHECK(exited_ok(&r));
-    const char *c = pty_last_cursor(&r);
-    CHECK(c && strcmp(c, "2;1") == 0);
-    pty_result_free(&r);
-    pty_plugin_dir_free(dir);
-}
-
 /* Without an insert plugin, `i` still switches mode and nothing handles insert
  * keys: they fall through, so only the kernel's Ctrl-C fallback acts. */
 TEST(e2e_motions_insert_unhandled) {
@@ -124,7 +108,6 @@ int main(void) {
     RUN(e2e_motions_jjl);
     RUN(e2e_motions_scroll);
     RUN(e2e_motions_missing_cursor);
-    RUN(e2e_motions_insert_round_trip);
     RUN(e2e_motions_insert_unhandled);
     RUN(e2e_motions_missing_mode);
 

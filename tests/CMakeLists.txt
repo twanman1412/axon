@@ -144,3 +144,8 @@ target_link_libraries(test_e2e_mode PRIVATE pty_run)
 target_compile_definitions(test_e2e_mode PRIVATE AXON_BIN="$<TARGET_FILE:axon>"
                            AXON_FX_MODE="$<TARGET_FILE:fx_mode>")
 add_dependencies(test_e2e_mode axon mode fx_mode)
+
+axon_add_test(test_e2e_edit)
+target_link_libraries(test_e2e_edit PRIVATE pty_run)
+target_compile_definitions(test_e2e_edit PRIVATE AXON_BIN="$<TARGET_FILE:axon>")
+add_dependencies(test_e2e_edit axon cursor mode motions insert)

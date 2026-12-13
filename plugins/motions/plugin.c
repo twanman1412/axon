@@ -6,6 +6,10 @@ static int on_key(const struct axon_host *h, const char *event, const void *payl
     (void)event;
     (void)ud;
     const struct axon_key_event *k = payload;
+    if (k->code == AXON_KEY_CHAR && k->codepoint == 's' && k->mods == AXON_MOD_CTRL) {
+        h->run_command(h, "buffer.save", NULL);
+        return AXON_CONSUMED;
+    }
     if (k->code != AXON_KEY_CHAR || k->mods != 0)
         return AXON_CONTINUE;
     const char *cmd = NULL;

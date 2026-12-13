@@ -12,14 +12,14 @@ Each is an ordinary plugin: you can disable or replace any of them.
 | Plugin | Needs | Adds |
 | --- | --- | --- |
 | `cursor` | `buffer`, `view` | The cursor and the `cursor` service. |
-| `motions` | `cursor`, `mode` | `h` `j` `k` `l`, `i` and `q` in normal mode. |
+| `motions` | `cursor`, `mode` | `h` `j` `k` `l`, `i`, `q` and `Ctrl-S` in normal mode. |
 | `statusline` | `cursor`, `buffer` | A status line on the bottom edge, with the mode when `mode` is loaded. |
 | `mode` | — | Editing modes and the `mode` service. |
-| `insert` | `mode` | Insert mode; `Esc` returns to normal. |
+| `insert` | `mode`, `buffer`, `cursor` | Typing in insert mode; `Esc` returns to normal. |
 
 `motions` and `statusline` need `cursor`. Without it they are skipped with
 a `cursor v1 missing` [diagnostic](@/using/diagnostics.md). `motions` and
-`insert` need `mode` in the same way.
+`insert` need `mode` in the same way, and `insert` needs `cursor` too.
 
 ## cursor
 
@@ -50,9 +50,11 @@ handles plain keys, with no modifiers:
 | `l` | `cursor.right` |
 | `i` | `mode.set insert` |
 | `q` | `quit` |
+| `Ctrl-S` | `buffer.save` |
 
-A handled key is consumed. Every other key, and any key with `Ctrl`, `Alt` or
-`Shift`, passes through. `Ctrl-C` is not bound here; the kernel quits on it
+A handled key is consumed. Every other key, and any other key with `Ctrl`,
+`Alt` or `Shift`, passes through. `q` quits without asking, even with unsaved
+changes. `Ctrl-C` is not bound here; the kernel quits on it
 when nothing consumed it.
 
 ## statusline
@@ -99,10 +101,23 @@ h->subscribe(h, AXON_MODE_KEY_EVENT("insert"), on_insert_key, NULL);
 
 ## insert
 
-Handles `mode.insert.key`. `Esc` runs `mode.set normal`. Characters typed
-without `Ctrl` or `Alt` are consumed and, until the buffer can be edited,
-dropped, so they never reach normal-mode bindings. Special keys and keys with
-`Ctrl` or `Alt` pass through, so `Ctrl-C` still quits.
+Handles `mode.insert.key` and edits the current buffer at the cursor through
+[`replace`](@/reference/buffer-service.md#replace), so a `buffer` wrapper sees
+every edit. The cursor moves with the text by itself.
+
+| Key | Does |
+| --- | --- |
+| A character (with or without `Shift`) | Inserts it. |
+| `Tab` | Inserts a tab. |
+| `Enter` | Splits the line, with `"\r\n"` when the line ends in `'\r'`. |
+| `Backspace` | Deletes the character before the cursor; at a line start, joins with the line above. |
+| `Delete` | Deletes the character under the cursor; at a line end, joins with the line below. |
+| `Esc` | `mode.set normal`. |
+
+Keys with `Ctrl` or `Alt`, and other special keys, pass through, so `Ctrl-C`
+still quits. While insert is the mode, the plugin lets the cursor sit after a
+line's last character ([`set_past_end`](@/reference/cursor-service.md#set_past_end));
+on leaving it, the cursor steps back one character, onto the last one typed.
 
 ## Replacing one
 
