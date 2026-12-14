@@ -367,9 +367,9 @@ IDENT_ALLOW = {"axon_plugin"}  # the descriptor symbol the loader dlsym()s
 
 
 def known_identifiers():
-    """Identifiers declared in the public headers, the cursor header and the examples."""
+    """Identifiers declared in the public headers, the service headers and the examples."""
     files = sorted((ROOT / "include" / "axon").glob("*.h"))
-    files.append(ROOT / "plugins" / "cursor" / "cursor.h")
+    files += [ROOT / "plugins" / "cursor" / "cursor.h", ROOT / "plugins" / "mode" / "mode.h"]
     files += sorted(p for p in (ROOT / "examples").rglob("*") if p.is_file())
     known = set(IDENT_ALLOW)
     for f in files:
@@ -388,7 +388,7 @@ def ids_exist(pub):
             seen.update(IDENT.findall(pre_text(m.group(2))))
         for ident in sorted(seen - known):
             fails.append(f"{page.relative_to(pub)}: unknown identifier {ident} "
-                         "(not in include/axon/*.h, plugins/cursor/cursor.h or examples/)")
+                         "(not in include/axon/*.h, plugins/{cursor,mode}/*.h service headers or examples/)")
     return fails
 
 

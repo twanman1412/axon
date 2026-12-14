@@ -245,7 +245,9 @@ static int vt_save(void *self, axon_buffer_id id) {
     }
     struct stat st;
     if (stat(target, &st) == 0) {
-        (void)fchown(fd, st.st_uid, st.st_gid); /* best effort */
+        if (fchown(fd, st.st_uid, st.st_gid) != 0) {
+            /* best effort: keep going with our own ownership */
+        }
         fchmod(fd, st.st_mode & 07777);
     } else {
         mode_t mask = umask(0);
